@@ -1,0 +1,118 @@
+---
+- name: Deploy rhdh-local
+  hosts: all
+  become: true
+
+  vars:
+    repo_url: "https://github.com/redhat-developer/rhdh-local.git"
+    dest_dir: "/opt/rhdh-local"
+    postgresql_image: registry.redhat.io/rhel8/postgresql-16:latest
+    rhdh_image: registry.redhat.io/rhdh/rhdh-hub-rhel9:1.7.2
+    COMPOSE_POSTGRES_PASSWORD: postgres
+
+  tasks:
+
+    - name: Ensure Podman or Docker installed (prefer Podman)
+      ansible.builtin.package:
+        name:
+          - podman
+          - podman-docker
+          - git
+        state: present
+
+    - name: Ensure directory exists
+      ansible.builtin.file:
+        path: "{{ dest_dir }}"
+        state: directory
+        owner: azureuser
+        group: azureuser
+        mode: 0775
+
+    - name: Clone RHDH-Local Git repository
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ dest_dir }}"
+        version: main
+        force: true
+      become_user: azureuser
+
+    - name: Cleanup RHDH-Local
+      ansible.builtin.file:
+        path: "/opt/rhdh-local/configs/dynamic-plugins/dynamic-plugins.yaml"
+        state: absent
+        owner: azureuser
+        group: azureuser
+        mode: 0775
+
+    - name: Cleanup RHDH-Local
+      ansible.builtin.file:
+        path: "/opt/rhdh-local/configs/app-config/app-config.yaml"
+        state: absent
+        owner: azureuser
+        group: azureuser
+        mode: 0775
+
+    - name: Cleanup RHDH-Local
+      ansible.builtin.file:
+        path: "/opt/rhdh-local/default.env"
+        state: absent
+        owner: azureuser
+        group: azureuser
+        mode: 0775
+
+    - name: Template app-config.local.yaml file
+      ansible.builtin.template:
+        src: "app-config.local.yaml.j2"
+        #dest: "/opt/rhdh-local/configs/app-config/app-config.local.yaml"
+        dest: "/opt/rhdh-local/configs/app-config/app-config.yaml"
+        owner: azureuser
+        group: azureuser
+        mode: '0644'
+
+    - name: Template dynamic-plugins.override.yaml file
+      ansible.builtin.template:
+        src: "dynamic-plugins.override.yaml.j2"
+        dest: "/opt/rhdh-local/configs/dynamic-plugins/dynamic-plugins.yaml"
+        owner: azureuser
+        group: azureuser
+        mode: '0644'
+
+    - name: Template .npmrc file
+      ansible.builtin.template:
+        src: "npmrc.j2"
+        dest: "/opt/rhdh-local/configs/.npmrc"
+        owner: azureuser
+        group: azureuser
+        mode: '0644'
+
+    - name: Template compose.yaml file
+      ansible.builtin.template:
+        src: "compose.yaml.j2"
+        dest: "/opt/rhdh-local/compose.yaml"
+        owner: azureuser
+        group: azureuser
+        mode: '0644'
+
+    - name: Template default.env file
+      ansible.builtin.template:
+        src: "default.env.j2"
+        dest: "/opt/rhdh-local/default.env"
+        owner: azureuser
+        group: azureuser
+        mode: '0644'
+
+    - name: Template .env file
+      ansible.builtin.template:
+        src: ".env.j2"
+        dest: "/opt/rhdh-local/.env"
+        owner: azureuser
+        group: azureuser
+        mode: '0644'
+
+
+    # - name: Run container stack (Podman Compose or Docker)
+    #   ansible.builtin.shell: |
+    #     cd {{ dest_dir }}
+    #     podman compose up -d || docker compose up -d
+
+

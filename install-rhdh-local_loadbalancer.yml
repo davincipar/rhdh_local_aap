@@ -1,0 +1,40 @@
+---
+- name: Deploy rhdh-local loadbalancer
+  hosts: all
+  become: true
+
+  tasks:
+
+    - name: Install a modularity appstream with defined stream and profile for nginx
+      ansible.builtin.dnf:
+        name: '@nginx:1.26'
+        state: present
+
+    - name: Install epel release for certbot
+      ansible.builtin.dnf:
+        name: 'https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm'
+        state: present
+
+    - name: Ensure nginx and certbot is installed
+      ansible.builtin.package:
+        name:
+          - nginx
+          - nginx-mod-stream
+          - certbot 
+          - python3-certbot-nginx
+        state: present
+
+    - name: Generate certs via cerbot
+      ansible.builtin.command: "certbot certonly --standalone -d {{ _domain }} -m {{ _email }} --agree-tos --no-eff-email"
+      vars:
+        _domain: lb.daparm.de
+        _email: noreply@daparm.de
+      register: __certbot_results
+
+    - name: Show certbot results
+      ansible.builtin.debug:
+        msg: "{{ __certbot_results }}"
+
+
+#sudo chown nginx:nginx /etc/letsencrypt/live/lb.daparm.de/fullchain.pem
+#sudo chown nginx:nginx /etc/letsencrypt/live/lb.daparm.de/privkey.pem

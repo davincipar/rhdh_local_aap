@@ -1,0 +1,63 @@
+services:
+  db:
+    container_name: db
+    image: {{ postgresql_image }}
+    volumes:
+      - "/var/lib/pgsql/data"
+    env_file:
+      - path: "./default.env"
+        required: true
+      - path: "./.env"
+        required: false
+    environment:
+      - POSTGRESQL_ADMIN_PASSWORD={{ COMPOSE_POSTGRES_PASSWORD }}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rhdh:
+    container_name: rhdh
+    image: {{ rhdh_image }}
+    env_file:
+      - path: "./default.env"
+        required: true
+      - path: "./.env"
+        required: false
+    user: "1001"
+    entrypoint:
+      - "/opt/app-root/src/wait-for-plugins-and-start.sh"
+    ports:
+      - "7007:7007"
+      - "127.0.0.1:9229:9229"
+    environment:
+      NODE_OPTIONS: "--inspect=0.0.0.0:9229 --no-node-snapshot"
+    volumes:
+      - ./docs:/opt/app-root/src/docs:Z
+      - ./wait-for-plugins-and-start.sh:/opt/app-root/src/wait-for-plugins-and-start.sh:Z
+      - ./configs:/opt/app-root/src/configs:Z
+      - dynamic-plugins-root:/opt/app-root/src/dynamic-plugins-root
+    depends_on:
+      install-dynamic-plugins:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+  install-dynamic-plugins:
+    container_name: rhdh-plugins-installer
+    image: {{ rhdh_image }}
+    user: "root"
+    entrypoint:
+      - ./prepare-and-install-dynamic-plugins.sh
+    env_file:
+      - path: "./default.env"
+        required: true
+      - path: "./.env"
+        required: false
+    volumes:
+      - ./prepare-and-install-dynamic-plugins.sh:/opt/app-root/src/prepare-and-install-dynamic-plugins.sh:Z
+      - ./configs:/opt/app-root/src/configs:Z
+      - dynamic-plugins-root:/dynamic-plugins-root
+
+volumes:
+  dynamic-plugins-root:

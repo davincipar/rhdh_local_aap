@@ -1,0 +1,63 @@
+includes:
+- dynamic-plugins.default.yaml
+plugins:
+- disabled: false
+  package: ./dynamic-plugins/dist/backstage-community-plugin-rbac
+- disabled: false
+  integrity: 'sha512-o8q982mhs3geFJPe/X4I33QsDRN9hkf4dZNhXOblY+kKE9/8mfMIlA9TXLBKokO37y9ZtRTyoaQyq7CDGjyj9Q=='
+  package: '@ansible/plugin-scaffolder-backend-module-backstage-rhaap-dynamic'
+  pluginConfig:
+    dynamicPlugins:
+      backend:
+        ansible.plugin-scaffolder-backend-module-backstage-rhaap: null
+- disabled: false
+  integrity: 'sha512-S5oy8E+BQ2FeVJf6afSRskNPEVn2hmGR++u8vWgLj4byvHZBZdWzWCwtO4EVxpDVDGC9ZZ/6DAnTnMLBNFCeLg=='
+  package: '@ansible/backstage-plugin-catalog-backend-module-rhaap-dynamic'
+- disabled: false
+  integrity: 'sha512-9kvQvJjq8i+TghLy3kxegAV1+iT3qyK0OVWZJ6JxdMSf3ePWr51wjCXrANacVyc8ZtdAtI9RN9GsW6Mx9KzSiQ=='
+  package: '@ansible/plugin-backstage-self-service-dynamic'
+  pluginConfig:
+    dynamicPlugins:
+      frontend:
+        ansible.plugin-backstage-self-service:
+          dynamicRoutes:
+          - importName: LandingPage
+            path: /
+          - importName: SelfServicePage
+            path: /self-service
+          mountPoints:
+          - importName: LocationListener
+            mountPoint: application/listener
+          providerSettings:
+          - description: Sign in with RHAAP
+            provider: ansible.auth.rhaap
+            title: RHAAP
+          scaffolderFieldExtensions:
+          - importName: AAPTokenFieldExtension
+          - importName: AAPResourcePickerExtension
+          signInPage:
+            importName: SignInPage
+- disabled: false
+  integrity: 'sha512-oJLOD0Gne4MtuO7Km7HDLWjFJJ3AIjKJXElLS5qBb+3V9Y38b19SI76j6WjjvPvTpw0z3l5EAo0K4Xvw0oaN4A=='
+  package: '@ansible/backstage-plugin-auth-backend-module-rhaap-provider-dynamic'
+  pluginConfig: {}
+- disabled: false
+  package: ./dynamic-plugins/dist/backstage-plugin-scaffolder-backend-module-github-dynamic
+- disabled: false
+  package: ./dynamic-plugins/dist/backstage-plugin-scaffolder-backend-module-gitlab-dynamic
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-catalog-backend-module-marketplace-dynamic
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-quickstart
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-adoption-insights
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-adoption-insights-backend-dynamic
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-analytics-module-adoption-insights-dynamic
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-dynamic-home-page
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-marketplace
+- disabled: true
+  package: ./dynamic-plugins/dist/red-hat-developer-hub-backstage-plugin-marketplace-backend-dynamic

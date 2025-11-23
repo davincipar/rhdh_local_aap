@@ -1,0 +1,14 @@
+stream {
+    upstream backend_http {
+        server lb.daparm.de:7070;
+    }
+
+    server {
+        listen 443 ssl;
+        servername lb.daparm.de;
+
+        ssl_certificate     /etc/letsencrypt/live/lb.daparm.de/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/lb.daparm.de/privkey.pem;
+        proxy_pass backend_http;
+    }
+}
